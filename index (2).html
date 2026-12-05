@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stethix Employee Portal</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0B4F4A;--teal2:#083B37;--orange:#E87722;--cream:#FBF6EC;--ink:#12302D;--line:#E6DDCB}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--cream);color:var(--ink)}
+h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.rise{opacity:0;transform:translateY(22px);animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:var(--d,0s)}
+@keyframes rise{to{opacity:1;transform:none}}
+.ecg{width:100%;height:120px;display:block}
+.ecg .base{fill:none;stroke:rgba(255,255,255,.16);stroke-width:2}
+.ecg .pulse{fill:none;stroke:var(--orange);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:70 930;animation:beat 4.5s linear infinite;filter:drop-shadow(0 0 6px var(--orange))}
+@keyframes beat{from{stroke-dashoffset:70}to{stroke-dashoffset:-930}}
+#login{min-height:100vh}
+.panel{background:radial-gradient(circle at 20% 20%,#12625B,var(--teal2) 70%);color:#fff;position:relative;overflow:hidden}
+.panel .ecg{position:absolute;left:0;bottom:12%}
+.panel h1{font-size:clamp(3rem,7vw,5.5rem);line-height:.95}
+.card-login{max-width:380px;width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:2rem;box-shadow:0 20px 50px -25px rgba(11,79,74,.45)}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.btn-stx{background:var(--orange);border:0;color:#fff;font-weight:600;padding:.75rem 1.3rem;border-radius:10px;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s,background .2s}
+.btn-stx:hover{background:#d4690f;color:#fff;transform:translateY(-2px);box-shadow:0 10px 20px -10px var(--orange)}
+.btn-stx::after{content:"";position:absolute;top:0;left:-70%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);animation:shine 3.4s infinite}
+@keyframes shine{0%,60%{left:-70%}100%{left:130%}}
+.form-control:focus{border-color:var(--teal);box-shadow:0 0 0 .2rem rgba(11,79,74,.15)}
+#portal{display:none}
+#bar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--orange);z-index:99}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(360px circle at var(--mx,75%) var(--my,30%),rgba(232,119,34,.22),transparent 70%)}
+#rot{display:inline-block;color:#fff;border-bottom:2px solid var(--orange);transition:opacity .35s,transform .35s}
+#rot.out{opacity:0;transform:translateY(8px)}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}.rv.in{opacity:1;transform:none}
+.pcard{display:block;height:100%;padding:1.4rem;background:#fff;border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none;position:relative;overflow:hidden;transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s,box-shadow .3s,border-color .3s}
+.pcard::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(220px circle at var(--gx,50%) var(--gy,0),color-mix(in srgb,var(--c) 20%,transparent),transparent)}
+.pcard:hover{box-shadow:0 24px 40px -24px rgba(11,79,74,.6);border-color:var(--c);color:var(--ink)}.pcard:hover::after{opacity:1}
+.pcard .pi{font-size:2rem;color:var(--c)}
+.pbrand{float:right;font-size:.8rem;font-weight:600;padding:.2rem .6rem;border-radius:99px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff)}
+.pcard h3{font-size:1.6rem;margin:.6rem 0 .3rem}.pcard p{color:#5d7471;font-size:.93rem;min-height:4.4em}
+.pcard .open{font-weight:600;color:var(--c)}.pcard .open i{display:inline-block;transition:transform .25s}.pcard:hover .open i{transform:translate(3px,-3px)}
+a.chip{color:inherit;text-decoration:none}
+.cbox{display:flex;align-items:center;gap:.9rem;background:#fff;border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem}.cbox>i{font-size:1.5rem;color:var(--orange)}
+.cp{margin-left:auto;border:1px solid var(--line);background:var(--cream);border-radius:8px;padding:.3rem .6rem;transition:background .2s,color .2s}.cp:hover{background:var(--teal);color:#fff}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:var(--teal2);color:#fff;padding:.6rem 1.1rem;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:99}#toast.on{opacity:1;transform:translate(-50%,0)}
+#top{position:fixed;right:20px;bottom:20px;width:46px;height:46px;border:0;border-radius:50%;background:var(--orange);color:#fff;font-size:1.2rem;opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .3s,transform .3s;z-index:98}#top.on{opacity:1;pointer-events:auto;transform:none}
+/* portal */
+.topbar{background:var(--teal2);color:#fff}
+.topbar .btn{color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;transition:background .2s}
+.topbar .btn:hover{background:rgba(255,255,255,.12)}
+.hero{background:linear-gradient(160deg,var(--teal),var(--teal2));color:#fff;position:relative;overflow:hidden;padding:3.5rem 0 5.5rem}
+.hero .ecg{position:absolute;left:0;bottom:-8px;height:100px}
+.hero h1{font-size:clamp(2.6rem,6vw,4.6rem);line-height:1}
+.hero .date{color:#BFE0DB}
+.find{max-width:520px;position:relative}
+.find input{border-radius:12px;padding:.85rem 1rem .85rem 2.8rem;border:0}
+.find i{position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:var(--teal)}
+.group h2{font-size:2rem;margin:2.2rem 0 1rem}
+.tile{display:flex;gap:1rem;align-items:center;height:100%;padding:1rem 1.1rem;background:#fff;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;position:relative;overflow:hidden;transition:transform .25s,box-shadow .25s,border-color .25s}
+.tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c);transform:scaleY(0);transition:transform .3s}
+.tile:hover{transform:translateX(6px);box-shadow:0 14px 28px -18px rgba(11,79,74,.55);border-color:var(--c);color:var(--ink)}
+.tile:hover::before{transform:scaleY(1)}
+.ic{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:1.3rem;color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);transition:background .25s,color .25s,transform .4s}
+.tile:hover .ic{background:var(--c);color:#fff;transform:rotate(-8deg) scale(1.08)}
+.tile b{display:block;font-weight:600}.tile small{color:#5d7471}
+.tile .go{margin-left:auto;opacity:0;transition:opacity .2s,transform .25s}.tile:hover .go{opacity:1;transform:translateX(3px)}
+.about{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.num{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:4rem;line-height:1;color:var(--orange)}
+.chip{display:inline-block;margin:.2rem .3rem .2rem 0;padding:.35rem .8rem;border-radius:99px;background:var(--cream);border:1px solid var(--line);font-size:.9rem;transition:background .2s,color .2s,border-color .2s}
+.chip:hover{background:var(--teal);color:#fff;border-color:var(--teal)}
+.office{display:flex;gap:.8rem;padding:.7rem 0;border-bottom:1px dashed var(--line)}.office i{color:var(--orange)}
+.notice{border-left:4px solid var(--orange);background:#fff;padding:.9rem 1.1rem;border-radius:0 10px 10px 0;margin-bottom:.8rem}
+footer{color:#5d7471;font-size:.9rem}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rise,.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<main id="login" class="row g-0">
+  <section class="panel col-lg-7 d-flex flex-column justify-content-center p-5">
+    <h1 class="rise">Stethix<br>Healthcare</h1>
+    <p class="rise fs-5 mt-3 mb-0" style="--d:.25s;max-width:30ch;color:#BFE0DB">Everything the team needs for the day, in one place.</p>
+    <svg class="ecg" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"></svg>
+  </section>
+  <section class="col-lg-5 d-flex align-items-center justify-content-center p-4">
+    <form id="form" class="card-login rise" style="--d:.4s">
+      <h2 class="h1 mb-1">Sign in</h2>
+      <p class="text-secondary mb-4">Employee portal for Stethix staff.</p>
+      <label class="form-label fw-semibold" for="u">Username</label>
+      <input id="u" class="form-control mb-3" required autofocus autocomplete="username">
+      <label class="form-label fw-semibold" for="p">Password</label>
+      <input id="p" type="password" class="form-control mb-2" required autocomplete="current-password">
+      <div id="err" class="text-danger small mb-3" role="alert" style="min-height:1.3rem"></div>
+      <button class="btn btn-stx w-100">Sign in</button>
+    </form>
+  </section>
+</main>
+
+<!-- PORTAL -->
+<div id="portal">
+  <div id="bar"></div>
+  <nav class="topbar py-2">
+    <div class="container d-flex align-items-center gap-3">
+      <span class="serif fs-3 me-auto">Stethix</span>
+      <span id="clock" class="small"></span>
+      <button id="out" class="btn btn-sm"><i class="bi bi-box-arrow-right me-1"></i>Sign out</button>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container position-relative" style="z-index:1">
+      <p id="date" class="date rise mb-2"></p>
+      <h1 id="hello" class="rise" style="--d:.15s"></h1>
+      <p class="rise fs-4 mt-3 mb-0" style="--d:.22s;color:#BFE0DB">Supplying <span id="rot" class="serif fs-2"></span></p>
+      <div class="d-flex flex-wrap gap-3 align-items-center mt-4 rise" style="--d:.3s"><div class="find flex-grow-1">
+        <i class="bi bi-search"></i>
+        <input id="q" class="form-control" placeholder="Find a tool or link (press / to search)" aria-label="Find a tool or link">
+      </div><a class="btn btn-stx" href="https://stethix.com/products.html" target="_blank" rel="noopener"><i class="bi bi-grid-3x3-gap me-2"></i>View all products</a></div>
+    </div>
+    <svg class="ecg" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"></svg>
+  </header>
+
+  <main class="container pb-5">
+    <section class="group rv" id="products">
+      <h2>Our products</h2>
+      <div id="prods" class="row g-3"></div>
+      <div id="cats" class="mt-3"></div>
+    </section>
+    <div id="groups"></div>
+    <p id="none" class="text-secondary mt-4" style="display:none">Nothing matches that search. Try a shorter word.</p>
+  </main>
+
+  <section class="about py-5">
+    <div class="container">
+      <div class="row g-5">
+        <div class="col-lg-6 rv">
+          <h2 class="display-5">About Stethix</h2>
+          <p class="fs-5">Stethix Healthcare LLP supplies veterinary diagnostic equipment across India, from our head office in Ernakulam, Kerala.</p>
+          <p>We serve veterinary hospitals, clinics, diagnostic labs and government institutions, and we supply equipment from the brands below.</p>
+          <div id="brands" class="mb-4"></div>
+          <div class="d-flex flex-wrap gap-5">
+            <div><div class="num" data-n="3">0</div><div>offices</div></div>
+            <div><div class="num" data-n="5">0</div><div>brands</div></div>
+            <div><div class="num" data-n="7">0</div><div>product categories</div></div>
+          </div>
+        </div>
+        <div class="col-lg-6 rv">
+          <h3 class="h2">Our offices</h3>
+          <div class="office"><i class="bi bi-geo-alt-fill"></i><div><b>Ernakulam, Kerala</b><br><span class="text-secondary">Head office</span></div></div>
+          <div class="office"><i class="bi bi-geo-alt-fill"></i><div><b>Hyderabad</b><br><span class="text-secondary">Serving Andhra Pradesh and Telangana</span></div></div>
+          <div class="office"><i class="bi bi-geo-alt-fill"></i><div><b>Bengaluru</b></div></div>
+          <h3 class="h2 mt-4">Notices</h3>
+          <div id="notices"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="container py-5 rv"><h2 class="display-6">Contact details</h2><div id="contacts" class="row g-3 mt-1"></div></section>
+  <footer class="container py-4">Stethix Healthcare LLP. For internal use by employees only.</footer>
+  <button id="top" aria-label="Back to top"><i class="bi bi-arrow-up"></i></button>
+  <div id="toast" role="status"></div>
+</div>
+
+<script>
+/* ===== EDIT HERE ===== */
+const USERS=[{user:'stethix',name:'team',hash:'4d0a603b775ace7e6fa7b64ed2b7c4af37317f6c982a1bd61ea2c42512c880cf'}];
+const PRODUCTS=[
+ {n:'HORIBA ABX Micros ESV 60',b:'HORIBA',d:'Hematology analyser with 21 CBC parameters, 3-part differential and 60 samples an hour.',u:'https://stethix.com/horiba-abx-micros-esv-60.html',i:'droplet',c:'#C7372F'},
+ {n:'Mindray BC-5000 Vet',b:'Mindray',d:'Mid-range veterinary hematology analyser for routine CBC in companion and large animal practice.',u:'https://stethix.com/mindray-bc5000-vet.html',i:'activity',c:'#0B4F4A'},
+ {n:'Pushkang MSV-100V',b:'Pushkang',d:'Combined biochemistry and coagulation analyser for metabolic and haemostasis testing.',u:'https://stethix.com/pushkang-msc100v.html',i:'clipboard2-pulse',c:'#E87722'},
+ {n:'Kai Blood Typing System',b:'Kai',d:'Rapid canine and feline blood group test before transfusion. Available as Kai 1 and Kai 2.',u:'https://stethix.com/blood-typing-kit-final.html',i:'droplet-half',c:'#2B7DE9'}];
+const CATS=[['Hematology','hematology'],['Biochemistry','biochemistry'],['Point-of-care','poc'],['Progesterone','progesterone'],['Blood typing','blood-typing'],['Consumables','consumables'],['Laser therapy','laser']];
+const CONTACTS=[['WhatsApp','+91 91084 47768','whatsapp','https://wa.me/919108447768'],['Phone','+91 81130 94881','telephone','tel:+918113094881'],['Email','info@stethix.com','envelope','mailto:info@stethix.com']];
+const WORDS=['hematology analysers','biochemistry analysers','point-of-care devices','progesterone analysers','blood typing kits','laser therapy machines'];
+const GROUPS=[
+ {title:'Accounts and stock',items:[
+  {n:'Zoho Books',d:'Invoices, bills and GST',u:'https://books.zoho.in',i:'journal-richtext',c:'#E87722'},
+  {n:'Zoho Inventory',d:'Stock, orders and shipments',u:'https://inventory.zoho.in',i:'box-seam',c:'#0B4F4A'}]},
+ {title:'Mail and chat',items:[
+  {n:'Stethix webmail',d:'email.stethix.com',u:'https://email.stethix.com',i:'envelope-at',c:'#0B4F4A'},
+  {n:'WhatsApp Web',d:'Customer and team chats',u:'https://web.whatsapp.com',i:'whatsapp',c:'#1FA855'},
+  {n:'Google Meet',d:'Video calls',u:'https://meet.google.com',i:'camera-video',c:'#2B7DE9'}]},
+ {title:'Company sites',items:[
+  {n:'Stethix website',d:'stethix.com',u:'https://stethix.com',i:'globe2',c:'#E87722'},
+  {n:'Stethix Vet',d:'vet.stethix.com',u:'https://vet.stethix.com',i:'heart-pulse',c:'#0B4F4A'},
+  {n:'Google Drive',d:'Shared files and documents',u:'https://drive.google.com',i:'folder2-open',c:'#2B7DE9'}]},
+ {title:'Brand partners',items:[
+  {n:'HORIBA',d:'Hematology and chemistry',u:'https://www.horiba.com',i:'activity',c:'#C7372F'},
+  {n:'Mindray',d:'Veterinary diagnostics',u:'https://www.mindray.com',i:'clipboard2-pulse',c:'#0B4F4A'},
+  {n:'Abbott i-STAT',d:'Point of care testing',u:'https://www.abbott.com',i:'droplet-half',c:'#E87722'}]}
+];
+const BRANDS=['HORIBA','Mindray','Abbott i-STAT','Pushkang','Bionote'];
+const NOTICES=['Sign in to Zoho Books and Zoho Inventory with your Stethix email address.','Set this page as your browser home page so it opens every morning.'];
+/* ===================== */
+
+const $=s=>document.querySelector(s);
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const store={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}},del:k=>{try{sessionStorage.removeItem(k)}catch(e){}}};
+// ECG line (login panel + hero)
+const beat='h60l10-6 10 6h30l12-46 16 92 14-66 10 20h80';
+document.querySelectorAll('.ecg').forEach(s=>{const d='M0 60'+beat.repeat(5);
+ s.innerHTML=`<path class="base" d="${d}"/><path class="pulse" pathLength="1000" d="${d}"/>`});
+
+// Build portal content
+$('#groups').innerHTML=GROUPS.map(g=>`<section class="group rv"><h2>${g.title}</h2><div class="row g-3">${g.items.map(t=>
+ `<div class="col-md-6 col-lg-4 item" data-s="${(t.n+' '+t.d).toLowerCase()}"><a class="tile" style="--c:${t.c}" href="${t.u}" target="_blank" rel="noopener"><span class="ic"><i class="bi bi-${t.i}"></i></span><span><b>${t.n}</b><small>${t.d}</small></span><i class="bi bi-arrow-up-right go"></i></a></div>`).join('')}</div></section>`).join('');
+$('#brands').innerHTML=BRANDS.map(b=>`<span class="chip">${b}</span>`).join('');
+$('#notices').innerHTML=NOTICES.map(n=>`<div class="notice">${n}</div>`).join('');
+$('#prods').innerHTML=PRODUCTS.map(p=>`<div class="col-sm-6 col-xl-3 item" data-s="${(p.n+' '+p.b+' '+p.d).toLowerCase()}"><a class="pcard" style="--c:${p.c}" href="${p.u}" target="_blank" rel="noopener"><i class="bi bi-${p.i} pi"></i><span class="pbrand">${p.b}</span><h3>${p.n}</h3><p>${p.d}</p><span class="open">Open product page <i class="bi bi-arrow-up-right"></i></span></a></div>`).join('');
+$('#cats').innerHTML='<span class="me-2 text-secondary">Browse by category</span>'+CATS.map(c=>`<a class="chip" href="https://stethix.com/products.html#${c[1]}" target="_blank" rel="noopener">${c[0]}</a>`).join('');
+$('#contacts').innerHTML=CONTACTS.map(c=>`<div class="col-md-4"><div class="cbox"><i class="bi bi-${c[2]}"></i><div><small class="text-secondary d-block">${c[0]}</small><a class="fw-semibold text-decoration-none" style="color:inherit" href="${c[3]}">${c[1]}</a></div><button class="cp" data-v="${c[1]}" aria-label="Copy ${c[0]}"><i class="bi bi-copy"></i></button></div></div>`).join('');
+
+// Search
+$('#q').addEventListener('input',e=>{const v=e.target.value.trim().toLowerCase();let n=0;
+ document.querySelectorAll('.item').forEach(i=>{const m=i.dataset.s.includes(v);i.style.display=m?'':'none';n+=m});
+ document.querySelectorAll('.group').forEach(g=>g.style.display=[...g.querySelectorAll('.item')].some(i=>i.style.display!=='none')?'':'none');
+ $('#none').style.display=n?'none':'block'});
+
+// Clock + greeting
+const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})};
+function count(el){const t=+el.dataset.n;let c=0;const id=setInterval(()=>{el.textContent=++c;if(c>=t)clearInterval(id)},220)}
+function show(name){
+ $('#login').style.display='none';$('#portal').style.display='block';
+ const d=new Date(),h=d.getHours();
+ $('#hello').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', '+name;
+ $('#date').textContent=d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ tick();setInterval(tick,1000);window.scrollTo(0,0)}
+
+// Login
+$('#form').addEventListener('submit',async e=>{e.preventDefault();
+ if(!(window.crypto&&crypto.subtle)){$('#err').textContent='Open this page from http://localhost to sign in.';return}
+ const u=$('#u').value.trim().toLowerCase(),h=await sha(u+':'+$('#p').value);
+ const m=USERS.find(x=>x.user===u&&x.hash===h);
+ if(m){store.set('stx',m.name);show(m.name)}
+ else{$('#err').textContent='Wrong username or password. Try again.';const c=$('#form');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');$('#p').select()}});
+$('#out').addEventListener('click',()=>{store.del('stx');location.reload()});
+
+// Effects: scroll reveal + count-up, hero spotlight, word rotator, card tilt, progress bar, shortcuts, copy
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');if(e.target.dataset.n)count(e.target);io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.rv,[data-n]').forEach(x=>io.observe(x));
+const hero=$('.hero');hero.addEventListener('mousemove',e=>{const b=hero.getBoundingClientRect();hero.style.setProperty('--mx',e.clientX-b.left+'px');hero.style.setProperty('--my',e.clientY-b.top+'px')});
+let wi=0;const rot=$('#rot');rot.textContent=WORDS[0];
+setInterval(()=>{rot.classList.add('out');setTimeout(()=>{wi=(wi+1)%WORDS.length;rot.textContent=WORDS[wi];rot.classList.remove('out')},350)},2600);
+document.querySelectorAll('.pcard').forEach(c=>{
+ c.addEventListener('mousemove',e=>{const b=c.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;
+  c.style.setProperty('--ry',(x-.5)*8+'deg');c.style.setProperty('--rx',(.5-y)*8+'deg');c.style.setProperty('--gx',x*100+'%');c.style.setProperty('--gy',y*100+'%')});
+ c.addEventListener('mouseleave',()=>{c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')})});
+addEventListener('scroll',()=>{const h=document.documentElement;$('#bar').style.width=h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100+'%';$('#top').classList.toggle('on',h.scrollTop>600)},{passive:true});
+$('#top').addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&$('#portal').style.display==='block'){e.preventDefault();$('#q').focus()}});
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)};
+$('#contacts').addEventListener('click',e=>{const b=e.target.closest('.cp');if(!b)return;
+ try{navigator.clipboard.writeText(b.dataset.v).then(()=>toast('Copied '+b.dataset.v),()=>toast('Copy blocked. Select it manually.'))}catch(x){toast('Copy blocked. Select it manually.')}});
+
+if(store.get('stx'))show(store.get('stx'));
+</script>
+</body>
+</html>
